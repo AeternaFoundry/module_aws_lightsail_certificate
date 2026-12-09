@@ -19,6 +19,14 @@ EOT
     tags                      = optional(map(string))
     tags_all                  = optional(map(string))
   }))
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.lightsail_certificates : (
+        v.subject_alternative_names == null || (alltrue([for x in v.subject_alternative_names : (length(x) >= 1 && length(x) <= 253) && (!can(regex("\\.$", x)))]))
+      )
+    ])
+    error_message = "all of: must be between 1 and 253 characters; cannot end with a period"
+  }
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
